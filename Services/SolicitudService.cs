@@ -224,6 +224,7 @@ namespace SACIRI_backend.Services
                 Subcategoria = solicitud.Subcategoria,
                 Ocurrencia = solicitud.Ocurrencia,
                 CopiaJefatura = solicitud.CopiaJefatura,
+                JefeAprobador = solicitud.JefeAprobador,
                 FechaSolicitud = solicitud.FechaSolicitud,
                 AsignadoA = solicitud.AsignadoA,
                 FechaInicioAtencion = solicitud.FechaInicioAtencion,

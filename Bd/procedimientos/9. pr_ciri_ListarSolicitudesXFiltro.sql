@@ -27,6 +27,8 @@ BEGIN
             usuarioCreado.NombreCompleto AS CreadoPor,
             usuarioSolicitado.NombreCompleto AS SolicitadoPara,
             usuarioAsignado.NombreCompleto AS AsignadoA,
+            s.CreadoPor AS UsuarioCreado,
+            s.SolicitadoPara AS UsuarioSolicitado,
             s.AsignadoA AS UsuarioAsignado,
             s.FechaSolicitud,
             s.FechaCaducidad AS FechaEstimada,
@@ -51,10 +53,20 @@ BEGIN
             ON usuarioAsignado.Usuario = s.AsignadoA
         INNER JOIN dbo.CIRI_EstadosSolicitud AS estado
             ON estado.IdEstadoSolicitud = s.IdEstadoSolicitud
-        WHERE s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6)
+        WHERE s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6, 7)
           AND (
-                s.IdEstadoSolicitud IN (2, 6)
-                OR s.AsignadoA = LTRIM(RTRIM(@Pusuario_c))
+                s.IdEstadoSolicitud = 2
+                OR (
+                    s.IdEstadoSolicitud IN (6, 7)
+                    AND (
+                        s.CreadoPor = LTRIM(RTRIM(@Pusuario_c))
+                        OR s.SolicitadoPara = LTRIM(RTRIM(@Pusuario_c))
+                    )
+                )
+                OR (
+                    s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6)
+                    AND s.AsignadoA = LTRIM(RTRIM(@Pusuario_c))
+                )
               );
 
         SELECT
@@ -72,7 +84,11 @@ BEGIN
             CopiaJefatura,
             Estado
         FROM #SolicitudesInicio
-        WHERE IdEstadoSolicitud = 6
+        WHERE IdEstadoSolicitud IN (6, 7)
+          AND (
+                UsuarioCreado = LTRIM(RTRIM(@Pusuario_c))
+                OR UsuarioSolicitado = LTRIM(RTRIM(@Pusuario_c))
+              )
         ORDER BY FechaSolicitud DESC, CodigoSolicitud DESC;
 
         SELECT
@@ -159,7 +175,7 @@ BEGIN
            AND s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
           OR
           (@Pflag_c = 'INICIO'
-           AND s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6))
+           AND s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6, 7))
           OR
           (@Pflag_c IN ('PENDIENTES_ASIGNACION')
            AND s.IdEstadoSolicitud = 3)
@@ -168,7 +184,7 @@ BEGIN
            AND s.IdEstadoSolicitud = 2)
           OR
           (@Pflag_c IN ('PENDIENTES_ENVIO_INFORMACION')
-           AND s.IdEstadoSolicitud = 6)
+           AND s.IdEstadoSolicitud IN (6, 7))
           OR
           (@Pflag_c IN ('CONCLUIDAS')
            AND s.IdEstadoSolicitud IN (7, 8, 9))
@@ -207,14 +223,20 @@ BEGIN
                    OR s.AsignadoA <> LTRIM(RTRIM(@Pusuario_c))))
           OR
           (@Pflag_c = 'INICIO' AND
-              (s.IdEstadoSolicitud IN (2, 6)
+              (s.IdEstadoSolicitud = 2
+               OR (s.IdEstadoSolicitud IN (6, 7)
+                   AND (s.CreadoPor = LTRIM(RTRIM(@Pusuario_c))
+                        OR s.SolicitadoPara = LTRIM(RTRIM(@Pusuario_c))))
                OR (s.IdEstadoSolicitud IN (1, 2, 3, 4, 5, 6)
                    AND s.AsignadoA = LTRIM(RTRIM(@Pusuario_c)))))
+          OR
+          (@Pflag_c = 'PENDIENTES_ENVIO_INFORMACION' AND
+              (s.CreadoPor = LTRIM(RTRIM(@Pusuario_c))
+               OR s.SolicitadoPara = LTRIM(RTRIM(@Pusuario_c))))
           OR
           (@Pflag_c IN (
               'TODAS', 'PENDIENTES_ASIGNACION',
               'PENDIENTES_APROBACION',
-              'PENDIENTES_ENVIO_INFORMACION',
               'CONCLUIDAS', 'ANULADAS'))
       )
     ORDER BY s.FechaSolicitud DESC, s.IdSolicitud DESC;

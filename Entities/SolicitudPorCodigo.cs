@@ -21,6 +21,7 @@ namespace SACIRI_backend.Entities
         public string Subcategoria { get; set; }
         public string Ocurrencia { get; set; }
         public string CopiaJefatura { get; set; }
+        public string JefeAprobador { get; set; }
         public DateTime FechaSolicitud { get; set; }
         public string AsignadoA { get; set; }
         public DateTime? FechaInicioAtencion { get; set; }

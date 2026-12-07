@@ -73,6 +73,7 @@ namespace SACIRI_backend.Repositories
                         Subcategoria = LeerTexto(reader, "Subcategoria"),
                         Ocurrencia = LeerTexto(reader, "Ocurrencia"),
                         CopiaJefatura = LeerTexto(reader, "CopiaJefatura"),
+                        JefeAprobador = LeerTexto(reader, "JefeAprobador"),
                         FechaSolicitud = Convert.ToDateTime(
                             reader["FechaSolicitud"]),
                         AsignadoA = LeerTexto(reader, "AsignadoA"),

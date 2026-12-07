@@ -38,6 +38,7 @@ BEGIN
         subcategoria.Nombre AS Subcategoria,
         ocurrencia.Nombre AS Ocurrencia,
         s.CopiaJefatura,
+        s.JefeAprobador,
         s.FechaSolicitud,
         COALESCE(usuarioAsignado.NombreCompleto, s.AsignadoA) AS AsignadoA,
         s.FechaInicio AS FechaInicioAtencion,
